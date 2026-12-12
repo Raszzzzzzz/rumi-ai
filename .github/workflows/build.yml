@@ -12,8 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -q ramu-ai-fixed.zip -d proj
+      - name: Unzip projects          
+        run: |
+          ZIP=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          echo "Zip ditemukan: $ZIP"
+          unzip -q "$ZIP" -d proj
+          ls proj
 
       - uses: actions/setup-java@v4
         with:
