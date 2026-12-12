@@ -3,45 +3,35 @@ name: Build Android APK
 on:
   push:
     branches: ["main", "master"]
-  pull_request:
   workflow_dispatch:
-
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - name: Unzip project
+        run: unzip -q ramu-ai-fixed.zip -d proj
+
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
 
-      - name: Setup Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Build debug APK
-        working-directory: android
+        working-directory: proj/android
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ramu-ai-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: proj/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
